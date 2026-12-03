@@ -97,3 +97,19 @@
 .parali-dist-tooltip::before {
   display: none !important;
 }
+
+@keyframes paraliWave {
+  0%, 100% {
+    transform: scaleY(0.45);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scaleY(1.05);
+    opacity: 1;
+  }
+}
+
+.parali-wave-bar-active {
+  transform-origin: center bottom;
+  animation: paraliWave 0.65s ease-in-out infinite;
+}

@@ -26,6 +26,10 @@ interface MobileAppShellProps {
     mimeType?: string;
     textHint?: string;
   }) => Promise<void>;
+  onVerifyPickup: (params: {
+    captureMethod: 'photo_upload' | 'simulated_capture';
+    file?: File;
+  }) => void;
   onResetDemo: () => Promise<void>;
   safeOfflineFallback: boolean;
   onToggleOfflineFallback: () => void;
@@ -47,6 +51,7 @@ export const MobileAppShell: React.FC<MobileAppShellProps> = ({
   onResetToPunjabBelt,
   onTriggerPreset,
   onSubmitVoice,
+  onVerifyPickup,
   onResetDemo,
   safeOfflineFallback,
   onToggleOfflineFallback,
@@ -110,11 +115,6 @@ export const MobileAppShell: React.FC<MobileAppShellProps> = ({
         </div>
       </header>
 
-      {/* Subtle Production Channel Bar at Top of Phone Simulator */}
-      <div className="shrink-0 border-b border-[#054039] bg-[#064E46] px-1.5 py-0.5 text-center text-[8.5px] leading-[14px] tracking-[-0.015em] font-medium text-emerald-100/95 whitespace-nowrap">
-        Production Channel: WhatsApp Cloud API Webhook + PK SMS Fallback (3-Party Live View)
-      </div>
-
       {/* Main Content Area */}
       <main
         className={`flex-1 min-h-0 ${
@@ -151,7 +151,9 @@ export const MobileAppShell: React.FC<MobileAppShellProps> = ({
           </div>
         )}
 
-        {activeTab === 'deals' && <DealsTab state={state} />}
+        {activeTab === 'deals' && (
+          <DealsTab state={state} onVerifyPickup={onVerifyPickup} errorMsg={errorMsg} />
+        )}
       </main>
 
       {/* Pure White Sticky 3-Tab Bottom Navigation Bar */}

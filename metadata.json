@@ -1,6 +1,11 @@
 {
-  "name": "ParaliGrid (Kissan-to-Kiln)",
+  "name": "ParaliGrid (Kisaan-to-Kiln)",
   "description": "Mobile-first PWA coordinating Punjab rice-stubble baling logistics, Urdu/Punjabi voice intake, and industrial biomass deals.",
-  "requestFramePermissions": ["microphone", "geolocation"],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "requestFramePermissions": [
+    "microphone",
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }

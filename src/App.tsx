@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Monitor, RotateCcw, ShieldAlert, Smartphone } from 'lucide-react';
 import {
   INITIAL_MESSAGES,
@@ -12,6 +12,7 @@ import {
   buildRelocatedEntities,
   evaluateLogistics,
   shouldRelocateForPin,
+  verifyAndSettleCluster,
 } from './shared/logisticsEngine';
 import type { FarmRequest, SystemState, VillagePin } from './shared/types';
 import { MobileAppShell, type MobileTabKey } from './components/MobileAppShell';
@@ -114,6 +115,20 @@ export default function App() {
   );
 
   const selectedPin = state.activePin;
+  const activePhotoUrlRef = useRef<string | null>(null);
+
+  const revokeActivePhotoUrl = useCallback(() => {
+    if (activePhotoUrlRef.current) {
+      URL.revokeObjectURL(activePhotoUrlRef.current);
+      activePhotoUrlRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      revokeActivePhotoUrl();
+    };
+  }, [revokeActivePhotoUrl]);
 
   const commitState = useCallback((nextState: SystemState) => {
     setState(nextState);
@@ -380,7 +395,44 @@ export default function App() {
     }
   };
 
+  const handleVerifyPickup = (params: {
+    captureMethod: 'photo_upload' | 'simulated_capture';
+    file?: File;
+  }) => {
+    if (!state.activeCluster.unlocked || !state.activeCluster.winner) {
+      return;
+    }
+    setErrorMsg(null);
+    let photoPreviewUrl: string | undefined;
+    let photoFileName: string | undefined;
+
+    if (params.captureMethod === 'photo_upload' && params.file) {
+      if (!params.file.type.startsWith('image/')) {
+        setErrorMsg('Please select a valid image file (JPG, PNG, WEBP).');
+        return;
+      }
+      if (params.file.size > 10 * 1024 * 1024) {
+        setErrorMsg('Photo exceeds 10 MB limit. Please pick a smaller field image.');
+        return;
+      }
+      revokeActivePhotoUrl();
+      photoPreviewUrl = URL.createObjectURL(params.file);
+      activePhotoUrlRef.current = photoPreviewUrl;
+      photoFileName = params.file.name.slice(0, 60);
+    } else {
+      revokeActivePhotoUrl();
+    }
+
+    const nextState = verifyAndSettleCluster(state, {
+      captureMethod: params.captureMethod,
+      photoFileName,
+      photoPreviewUrl,
+    });
+    commitState(nextState);
+  };
+
   const handleResetToPunjabBelt = async (resetToVoiceTab = false) => {
+    revokeActivePhotoUrl();
     setIsSubmitting(true);
     setErrorMsg(null);
     try {
@@ -427,6 +479,7 @@ export default function App() {
           onResetToPunjabBelt={() => handleResetToPunjabBelt(false)}
           onTriggerPreset={handleTriggerPreset}
           onSubmitVoice={handleSubmitVoice}
+          onVerifyPickup={handleVerifyPickup}
           onResetDemo={() => handleResetToPunjabBelt(true)}
           safeOfflineFallback={safeOfflineFallback}
           onToggleOfflineFallback={() => setSafeOfflineFallback((v) => !v)}
@@ -551,6 +604,7 @@ export default function App() {
                 onResetToPunjabBelt={() => handleResetToPunjabBelt(false)}
                 onTriggerPreset={handleTriggerPreset}
                 onSubmitVoice={handleSubmitVoice}
+                onVerifyPickup={handleVerifyPickup}
                 onResetDemo={() => handleResetToPunjabBelt(true)}
                 safeOfflineFallback={safeOfflineFallback}
                 onToggleOfflineFallback={() => setSafeOfflineFallback((v) => !v)}
@@ -582,6 +636,7 @@ export default function App() {
                 onResetToPunjabBelt={() => handleResetToPunjabBelt(false)}
                 onTriggerPreset={handleTriggerPreset}
                 onSubmitVoice={handleSubmitVoice}
+                onVerifyPickup={handleVerifyPickup}
                 onResetDemo={() => handleResetToPunjabBelt(true)}
                 safeOfflineFallback={safeOfflineFallback}
                 onToggleOfflineFallback={() => setSafeOfflineFallback((v) => !v)}

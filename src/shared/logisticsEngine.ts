@@ -5,6 +5,7 @@ import type {
   DealPairEvaluation,
   DispatchCards,
   FarmRequest,
+  FieldVerificationReceipt,
   FireHotspot,
   Operator,
   SystemState,
@@ -16,6 +17,7 @@ export const CLUSTER_THRESHOLD_TONNES = 25.0;
 export const DISTANCE_RATE_PKR_PER_KM = 650;
 export const HANDLING_PREMIUM_PKR_PER_TONNE = 300;
 export const BURNING_FINE_PER_ACRE_PKR = 15000;
+export const FARMER_REBATE_PER_ACRE_PKR = 1500;
 export const CO2_TONNES_PER_TONNE_STRAW = 1.46;
 export const MURIDKE_ANCHOR = { lat: 31.8005, lng: 74.2580 };
 export const RELOCATE_DISTANCE_THRESHOLD_KM = 10.0;
@@ -719,3 +721,109 @@ export function parseRomanOrUrduFallback(
       `${village} mein ${acres} acre parali uthwani hai, ${daysToSowing} din mein gandum ki bijai hai.`,
   };
 }
+
+export function verifyAndSettleCluster(
+  state: SystemState,
+  params: {
+    captureMethod: 'photo_upload' | 'simulated_capture';
+    photoFileName?: string;
+    photoPreviewUrl?: string;
+    now?: Date;
+  }
+): SystemState {
+  const { activeCluster } = state;
+  if (!activeCluster.unlocked || !activeCluster.winner) {
+    return state;
+  }
+
+  const now = params.now ?? new Date();
+  const winner = activeCluster.winner;
+  const buyer = state.buyers.find((b) => b.id === winner.buyerId);
+  const verifiedAt = formatTraceTimestamp(now);
+  const timeShort = now.toLocaleTimeString('en-US', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+  });
+  const dateShort = now.toLocaleDateString('en-US', {
+    day: '2-digit',
+    month: 'short',
+  });
+  const gateInTimestamp = `${timeShort} · ${dateShort}`;
+  const gpsStamp = activeCluster.centroid
+    ? `${activeCluster.centroid.lat.toFixed(4)} N, ${activeCluster.centroid.lng.toFixed(4)} E`
+    : state.activePin.sublabel;
+
+  const operatorPayoutPkr = winner.balingCostPkr + winner.transportCostPkr;
+  const farmerRebateTotalPkr = Math.round(activeCluster.totalAcres * FARMER_REBATE_PER_ACRE_PKR);
+  const ticketSuffix = activeCluster.clusterId
+    ? activeCluster.clusterId.replace('CL-', '')
+    : '25T';
+  const weighbridgeTicketId = `WB-${ticketSuffix}`;
+
+  const receipt: FieldVerificationReceipt = {
+    status: 'verified_settled',
+    captureMethod: params.captureMethod,
+    verifiedAt,
+    gateInTimestamp,
+    gpsStamp,
+    photoFileName: params.photoFileName,
+    photoPreviewUrl: params.photoPreviewUrl,
+    verifiedWeightTonnes: activeCluster.totalTonnes,
+    verifiedAcres: activeCluster.totalAcres,
+    operatorName: winner.operatorName,
+    operatorPayoutPkr,
+    balingCostPkr: winner.balingCostPkr,
+    transportCostPkr: winner.transportCostPkr,
+    payoutChannel: 'Easypaisa / JazzCash Business',
+    buyerName: winner.buyerName,
+    buyerGateLabel: buyer?.gateLabel || 'Industrial Gate',
+    buyerInvoicePkr: winner.revenuePkr,
+    buyerCoalSavingsPct: winner.buyerCoalSavingsPct,
+    farmerClearingFeePkr: 0,
+    farmerRebatePerAcrePkr: FARMER_REBATE_PER_ACRE_PKR,
+    farmerRebateTotalPkr,
+    burningFineAvoidedPerAcrePkr: BURNING_FINE_PER_ACRE_PKR,
+    burningFineAvoidedTotalPkr: activeCluster.burningFineAvoidedPkr,
+    weighbridgeTicketId,
+  };
+
+  const verifyStep: AgentTraceStep = {
+    id: 'trace-verify',
+    stage: '5. Weighbridge & Field Verification',
+    status: 'completed',
+    summary: `Weighbridge & Field Verified -> Micro-Payouts Settled (${activeCluster.totalTonnes.toFixed(1)}t · PKR ${operatorPayoutPkr.toLocaleString()} settled)`,
+    detail: `Ticket ${weighbridgeTicketId} at ${buyer?.gateLabel || winner.buyerName} · Farmer PKR 0 fee + PKR ${farmerRebateTotalPkr.toLocaleString()} quality straw rebate`,
+    durationMs: 14,
+    modelBadge: 'field-verify',
+    timestamp: verifiedAt,
+  };
+
+  const baseTrace = activeCluster.agentTrace.filter((step) => step.id !== 'trace-verify');
+  const nextTrace = [...baseTrace, verifyStep];
+
+  const settlementMsg = {
+    id: `MSG-V-${now.getTime()}`,
+    sender: 'system' as const,
+    title: 'Weighbridge Verified & Settled',
+    body: `${activeCluster.totalTonnes.toFixed(1)}t khet-cleared parali ${winner.buyerName} gate par verify ho gayi! ${winner.operatorName} ko PKR ${operatorPayoutPkr.toLocaleString()} (${receipt.payoutChannel}) aur kissano ko PKR ${farmerRebateTotalPkr.toLocaleString()} quality straw rebate jari kar diya gaya.`,
+    timestamp: timeShort,
+    meta: `Ticket ${weighbridgeTicketId} · ${gpsStamp}`,
+  };
+
+  const existingWithoutPriorVerify = state.messages.filter(
+    (m) => m.title !== 'Weighbridge Verified & Settled'
+  );
+
+  return {
+    ...state,
+    activeCluster: {
+      ...activeCluster,
+      agentTrace: nextTrace,
+      verification: receipt,
+    },
+    messages: [...existingWithoutPriorVerify, settlementMsg],
+    lastUpdatedAt: now.toISOString(),
+  };
+}
+

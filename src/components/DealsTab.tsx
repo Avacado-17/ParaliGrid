@@ -1,24 +1,65 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
+  Camera,
   Check,
   CheckCheck,
+  CheckCircle2,
   Copy,
+  ExternalLink,
   Factory,
+  MapPin,
   MessageCircle,
+  Receipt,
+  Scale,
   ShieldCheck,
   Truck,
+  Upload,
   User,
 } from 'lucide-react';
 import type { SystemState } from '../shared/types';
+import { VoiceReplyPlayer } from './VoiceReplyPlayer';
+import { buildWhatsAppShareUrl } from '../utils/speechVoice';
+import { useVoicePlayback } from '../utils/useVoicePlayback';
 
 type RoleKey = 'farmer' | 'driver' | 'buyer';
 
-export const DealsTab: React.FC<{ state: SystemState }> = ({ state }) => {
+export interface DealsTabProps {
+  state: SystemState;
+  onVerifyPickup: (params: {
+    captureMethod: 'photo_upload' | 'simulated_capture';
+    file?: File;
+  }) => void;
+  errorMsg?: string | null;
+}
+
+export const DealsTab: React.FC<DealsTabProps> = ({
+  state,
+  onVerifyPickup,
+  errorMsg,
+}) => {
   const [role, setRole] = useState<RoleKey>('farmer');
   const [copied, setCopied] = useState(false);
+  const photoInputRef = useRef<HTMLInputElement | null>(null);
+  const { playingId, togglePlayback, stopPlayback } = useVoicePlayback();
 
   const { activeCluster } = state;
   const activeCard = activeCluster.dispatchCards[role];
+  const verification = activeCluster.verification ?? null;
+
+  const handleSelectRole = (nextRole: RoleKey) => {
+    if (nextRole !== role) {
+      stopPlayback();
+      setRole(nextRole);
+    }
+  };
+
+  const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      onVerifyPickup({ captureMethod: 'photo_upload', file });
+    }
+    e.target.value = '';
+  };
 
   const handleCopy = async () => {
     try {
@@ -46,7 +87,7 @@ export const DealsTab: React.FC<{ state: SystemState }> = ({ state }) => {
           type="button"
           role="tab"
           aria-selected={role === 'farmer'}
-          onClick={() => setRole('farmer')}
+          onClick={() => handleSelectRole('farmer')}
           className={`min-h-[40px] flex items-center justify-center gap-1.5 rounded-lg px-2 text-[11px] font-semibold transition-colors whitespace-nowrap cursor-pointer ${
             role === 'farmer'
               ? 'bg-[#075E54] text-white'
@@ -60,7 +101,7 @@ export const DealsTab: React.FC<{ state: SystemState }> = ({ state }) => {
           type="button"
           role="tab"
           aria-selected={role === 'driver'}
-          onClick={() => setRole('driver')}
+          onClick={() => handleSelectRole('driver')}
           className={`min-h-[40px] flex items-center justify-center gap-1.5 rounded-lg px-2 text-[11px] font-semibold transition-colors whitespace-nowrap cursor-pointer ${
             role === 'driver'
               ? 'bg-[#075E54] text-white'
@@ -74,7 +115,7 @@ export const DealsTab: React.FC<{ state: SystemState }> = ({ state }) => {
           type="button"
           role="tab"
           aria-selected={role === 'buyer'}
-          onClick={() => setRole('buyer')}
+          onClick={() => handleSelectRole('buyer')}
           className={`min-h-[40px] flex items-center justify-center gap-1.5 rounded-lg px-2 text-[11px] font-semibold transition-colors whitespace-nowrap cursor-pointer ${
             role === 'buyer'
               ? 'bg-[#075E54] text-white'
@@ -95,12 +136,18 @@ export const DealsTab: React.FC<{ state: SystemState }> = ({ state }) => {
           <div className="min-w-0">
             <p
               className={`text-[11px] font-semibold ${
-                activeCluster.unlocked ? 'text-[#047857]' : 'text-[#B45309]'
+                verification
+                  ? 'text-[#064E3B]'
+                  : activeCluster.unlocked
+                    ? 'text-[#047857]'
+                    : 'text-[#B45309]'
               }`}
             >
-              {activeCluster.unlocked
-                ? 'WhatsApp Dispatch Active'
-                : 'Pending 25t Threshold Preview'}
+              {verification
+                ? 'Verified & Settled'
+                : activeCluster.unlocked
+                  ? 'WhatsApp Dispatch Active'
+                  : 'Pending 25t Threshold Preview'}
             </p>
             <h2 className="mt-0.5 text-sm font-bold text-[#111827] leading-snug">
               {activeCard.recipientLabel}
@@ -127,8 +174,22 @@ export const DealsTab: React.FC<{ state: SystemState }> = ({ state }) => {
 
         {/* Authentic WhatsApp Daylight Message Surface */}
         <div className="mt-3 rounded-xl border border-[#D5DDD3] bg-[#EFEAE2] p-2.5">
-          <div className="rounded-lg border border-[#B8E6B0] bg-[#D9FDD3] px-3 py-2.5 text-[13px] leading-relaxed text-[#111827] shadow-2xs">
-            <p>{activeCard.message}</p>
+          <div
+            className={`rounded-lg px-3 py-2.5 text-[13px] leading-relaxed text-[#111827] shadow-2xs border ${
+              role === 'farmer'
+                ? 'border-[#D5DDD3] border-l-[3px] border-l-[#10B981] bg-white'
+                : 'border-[#B8E6B0] bg-[#D9FDD3]'
+            }`}
+          >
+            {role === 'farmer' && (
+              <VoiceReplyPlayer
+                message={activeCard.message}
+                isPlaying={playingId === 'deals-farmer-reply'}
+                onToggle={() => togglePlayback('deals-farmer-reply', activeCard.message)}
+                variant="incoming"
+              />
+            )}
+            <p className={role === 'farmer' ? 'mt-1.5' : ''}>{activeCard.message}</p>
             <div className="mt-1.5 flex items-center justify-end gap-1 text-[10px] font-mono tabular-nums text-[#075E54]">
               <span>WhatsApp Dispatch</span>
               <CheckCheck className="w-3.5 h-3.5 text-[#075E54]" strokeWidth={1.75} />
@@ -148,16 +209,31 @@ export const DealsTab: React.FC<{ state: SystemState }> = ({ state }) => {
         </div>
 
         <div className="mt-3 pt-3 border-t border-[#D5DDD3]">
-          <a
-            href={`https://wa.me/?text=${encodeURIComponent(activeCard.message)}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`Send ${role} message via Real WhatsApp`}
-            className="min-h-[44px] w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#059669] px-4 py-2 text-xs font-semibold text-white hover:bg-[#047857] active:scale-[0.99] transition-all whitespace-nowrap"
-          >
-            <MessageCircle className="w-4 h-4 shrink-0" strokeWidth={1.75} />
-            <span>Send via Real WhatsApp</span>
-          </a>
+          {role === 'driver' || role === 'buyer' ? (
+            <a
+              key={role}
+              href={buildWhatsAppShareUrl(activeCard.message)}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Send ${role} message via Real WhatsApp`}
+              className="min-h-[40px] w-full inline-flex items-center justify-center gap-2 rounded-xl border border-[#C5D3CA] bg-[#F7FAF7] px-4 py-2 text-xs font-semibold text-[#075E54] hover:bg-[#ECFDF5] hover:border-[#059669]/45 active:scale-[0.99] transition-all whitespace-nowrap"
+            >
+              <ExternalLink className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+              <span>Send via Real WhatsApp</span>
+            </a>
+          ) : (
+            <a
+              key={role}
+              href={buildWhatsAppShareUrl(activeCard.message)}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Send farmer message via Real WhatsApp"
+              className="min-h-[42px] w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#059669] px-4 py-2 text-xs font-semibold text-white hover:bg-[#047857] active:scale-[0.99] transition-all whitespace-nowrap"
+            >
+              <MessageCircle className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+              <span>Send via Real WhatsApp</span>
+            </a>
+          )}
         </div>
 
         {activeCluster.unlocked && activeCluster.reasoningSummary && (
@@ -170,6 +246,210 @@ export const DealsTab: React.FC<{ state: SystemState }> = ({ state }) => {
           </div>
         )}
       </section>
+
+      {/* Driver Field Verification Action Card (Baler Driver tab after cluster dispatch) */}
+      {role === 'driver' && activeCluster.unlocked && (
+        <section
+          aria-label="Driver Field Verification"
+          className={`rounded-xl border bg-white p-3.5 shadow-sm ${
+            verification ? 'border-[#059669]/50' : 'border-[#C5D3CA]'
+          }`}
+        >
+          <input
+            ref={photoInputRef}
+            type="file"
+            accept="image/*"
+            onChange={handlePhotoChange}
+            className="sr-only"
+            aria-label="Upload Cleared-Field Photo input"
+          />
+
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <div className="flex items-center gap-1.5">
+                <Camera className="w-4 h-4 text-[#075E54]" strokeWidth={1.75} />
+                <h3 className="text-sm font-bold text-[#111827]">Driver Field Verification</h3>
+              </div>
+              <p className="mt-0.5 text-[11px] text-[#5C645E]">
+                Confirm baled non-burn clearance to unlock gate weighbridge settlement
+              </p>
+            </div>
+            <span
+              className={`shrink-0 inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-semibold ${
+                verification
+                  ? 'border-[#064E3B] bg-[#064E3B] text-white'
+                  : 'border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]'
+              }`}
+            >
+              {verification ? (
+                <>
+                  <CheckCircle2 className="w-3 h-3 text-[#34D399]" strokeWidth={1.75} />
+                  <span>Verified &amp; Settled</span>
+                </>
+              ) : (
+                <span>Dispatched</span>
+              )}
+            </span>
+          </div>
+
+          {verification && (
+            <div className="mt-2.5 rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] p-2.5 text-[11px] text-[#064E3B]">
+              <div className="flex items-center justify-between gap-2 font-mono tabular-nums">
+                <span className="font-semibold inline-flex items-center gap-1">
+                  <MapPin className="w-3.5 h-3.5 text-[#059669]" strokeWidth={1.75} />
+                  {verification.gpsStamp}
+                </span>
+                <span>{verification.gateInTimestamp}</span>
+              </div>
+              <p className="mt-1 text-[10.5px] text-[#047857]">
+                {verification.captureMethod === 'photo_upload'
+                  ? `Photo proof attached: ${verification.photoFileName || 'cleared-field.jpg'}`
+                  : 'Simulated field clearance timestamp & GPS proof verified'}
+              </p>
+              {verification.photoPreviewUrl && (
+                <div className="mt-2 overflow-hidden rounded-md border border-[#A7F3D0] bg-white">
+                  <img
+                    src={verification.photoPreviewUrl}
+                    alt="Cleared field verification proof"
+                    className="h-28 w-full object-cover"
+                  />
+                </div>
+              )}
+            </div>
+          )}
+
+          <div className="mt-3 flex flex-col gap-2">
+            <button
+              type="button"
+              onClick={() => photoInputRef.current?.click()}
+              className="min-h-[40px] w-full inline-flex items-center justify-center gap-2 rounded-xl border border-[#C5D3CA] bg-[#F7FAF7] px-3.5 py-2 text-xs font-semibold text-[#111827] hover:bg-[#ECFDF5] hover:border-[#059669]/45 active:scale-[0.99] transition-all cursor-pointer whitespace-nowrap"
+            >
+              <Upload className="w-3.5 h-3.5 text-[#075E54] shrink-0" strokeWidth={1.75} />
+              <span>Upload Cleared-Field Photo</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onVerifyPickup({ captureMethod: 'simulated_capture' })}
+              className="min-h-[42px] w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#059669] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#047857] active:scale-[0.99] transition-all cursor-pointer whitespace-nowrap"
+            >
+              <CheckCircle2 className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+              <span>
+                {verification ? 'Refresh Cleared-Field Capture' : 'Simulate Cleared-Field Capture'}
+              </span>
+            </button>
+          </div>
+
+          {errorMsg && (
+            <p role="alert" className="mt-2 text-xs font-medium text-[#B45309]">
+              {errorMsg}
+            </p>
+          )}
+        </section>
+      )}
+
+      {/* Receipt-Style Digital Weighbridge & Payout Ledger */}
+      {verification && (
+        <section
+          aria-label="Digital Weighbridge & Payout Ledger"
+          className="rounded-xl border border-[#059669]/45 bg-white shadow-sm overflow-hidden"
+        >
+          <div className="flex items-center justify-between gap-2 bg-[#0B3B2C] px-3.5 py-2.5 text-white">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <Receipt className="w-4 h-4 text-[#34D399] shrink-0" strokeWidth={1.75} />
+              <h3 className="text-[11.5px] font-bold tracking-tight whitespace-nowrap">
+                Digital Weighbridge &amp; Payout Ledger
+              </h3>
+            </div>
+            <span className="shrink-0 rounded-md bg-[#059669] px-2 py-0.5 font-mono text-[10px] font-semibold text-white">
+              Settled
+            </span>
+          </div>
+
+          <div className="p-3.5 space-y-3 text-xs">
+            {/* Weighbridge Gate-In Row */}
+            <div className="rounded-lg border border-dashed border-[#C5D3CA] bg-[#F7FAF7] p-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#374151]">
+                  <Scale className="w-3.5 h-3.5 text-[#075E54]" strokeWidth={1.75} />
+                  <span>Verified Weight</span>
+                </span>
+                <span className="font-mono text-sm font-bold text-[#064E3B] tabular-nums">
+                  {verification.verifiedWeightTonnes.toFixed(1)} tonnes
+                </span>
+              </div>
+              <div className="mt-1.5 flex items-center justify-between gap-2 text-[10.5px] font-mono tabular-nums text-[#5C645E]">
+                <span>Gate-In: {verification.gateInTimestamp}</span>
+                <span>{verification.verifiedAcres} ac non-burn</span>
+              </div>
+              <div className="mt-1 flex items-center justify-between gap-2 text-[10px] font-mono tabular-nums text-[#5C645E]">
+                <span>GPS: {verification.gpsStamp}</span>
+                <span className="font-semibold text-[#064E3B]">{verification.weighbridgeTicketId}</span>
+              </div>
+            </div>
+
+            {/* Operator Payout */}
+            <div className="border-b border-dashed border-[#D5DDD3] pb-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-semibold text-[#111827]">Operator Payout</span>
+                <span className="font-mono font-bold text-[#047857] tabular-nums">
+                  PKR {verification.operatorPayoutPkr.toLocaleString()}
+                </span>
+              </div>
+              <p className="mt-0.5 text-[11px] text-[#5C645E] font-mono tabular-nums">
+                Baling PKR {verification.balingCostPkr.toLocaleString()} + Haulage PKR{' '}
+                {verification.transportCostPkr.toLocaleString()}
+              </p>
+              <p className="mt-0.5 text-[10.5px] font-medium text-[#075E54]">
+                Settled via {verification.payoutChannel}
+              </p>
+            </div>
+
+            {/* Factory Buyer Invoice */}
+            <div className="border-b border-dashed border-[#D5DDD3] pb-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-semibold text-[#111827]">Factory Buyer Invoice</span>
+                <span className="font-mono font-bold text-[#111827] tabular-nums">
+                  PKR {verification.buyerInvoicePkr.toLocaleString()}
+                </span>
+              </div>
+              <p className="mt-0.5 text-[11px] text-[#5C645E]">
+                {verification.buyerName} · {verification.buyerGateLabel}
+              </p>
+              <p className="mt-0.5 text-[10.5px] font-mono tabular-nums text-[#047857]">
+                Gross fuel value at {verification.buyerCoalSavingsPct}% savings vs imported coal
+              </p>
+            </div>
+
+            {/* Farmer Settlement */}
+            <div className="rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] p-2.5 space-y-1.5">
+              <p className="text-[11px] font-bold text-[#064E3B]">Farmer Settlement</p>
+              <div className="flex items-center justify-between gap-2 text-[11px]">
+                <span className="text-[#374151]">Clearing Fee</span>
+                <span className="font-mono font-semibold text-[#047857] tabular-nums">
+                  PKR {verification.farmerClearingFeePkr.toLocaleString()}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2 text-[11px]">
+                <span className="text-[#374151]">
+                  Quality Straw Rebate (PKR {verification.farmerRebatePerAcrePkr.toLocaleString()}/ac)
+                </span>
+                <span className="font-mono font-bold text-[#047857] tabular-nums">
+                  +PKR {verification.farmerRebateTotalPkr.toLocaleString()}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2 text-[11px]">
+                <span className="text-[#374151]">
+                  Burning Fine Avoided (PKR {verification.burningFineAvoidedPerAcrePkr.toLocaleString()}/ac)
+                </span>
+                <span className="font-mono font-semibold text-[#064E3B] tabular-nums">
+                  PKR {verification.burningFineAvoidedTotalPkr.toLocaleString()}
+                </span>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Deal Economics Summary */}
       <section

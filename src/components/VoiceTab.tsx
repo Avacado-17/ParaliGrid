@@ -14,6 +14,8 @@ import {
   Truck,
 } from 'lucide-react';
 import type { SystemState, VillagePin } from '../shared/types';
+import { VoiceReplyPlayer } from './VoiceReplyPlayer';
+import { useVoicePlayback } from '../utils/useVoicePlayback';
 
 interface VoiceTabProps {
   state: SystemState;
@@ -69,6 +71,7 @@ export const VoiceTab: React.FC<VoiceTabProps> = ({
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<BlobPart[]>([]);
   const timerRef = useRef<number | null>(null);
+  const { playingId, togglePlayback } = useVoicePlayback();
 
   const { activeCluster, messages, villagePins } = state;
   const progressPct = Math.min(
@@ -193,11 +196,13 @@ export const VoiceTab: React.FC<VoiceTabProps> = ({
         <div className="flex items-center justify-between gap-2">
           <div>
             <p className="text-[11px] font-medium text-[#5C645E]">
-              {activeCluster.unlocked
-                ? '25t Pickup Unlocked'
-                : state.isRelocatedZone
-                  ? `${selectedPin.label.split('(')[0].trim()} Cluster Queue`
-                  : 'Muridke–KSK Cluster Queue'}
+              {activeCluster.verification
+                ? '25t Verified & Settled'
+                : activeCluster.unlocked
+                  ? '25t Pickup Unlocked'
+                  : state.isRelocatedZone
+                    ? `${selectedPin.label.split('(')[0].trim()} Cluster Queue`
+                    : 'Muridke–KSK Cluster Queue'}
             </p>
             <p className="mt-0.5 text-base font-bold text-[#111827] font-mono tabular-nums">
               {activeCluster.totalTonnes.toFixed(1)}t{' '}
@@ -207,7 +212,12 @@ export const VoiceTab: React.FC<VoiceTabProps> = ({
             </p>
           </div>
           <div className="text-right">
-            {activeCluster.unlocked && activeCluster.winner ? (
+            {activeCluster.verification ? (
+              <span className="inline-flex items-center gap-1 rounded-md bg-[#064E3B] px-2 py-0.5 text-[11px] font-semibold text-white font-mono tabular-nums">
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#34D399]" strokeWidth={1.75} />
+                Settled
+              </span>
+            ) : activeCluster.unlocked && activeCluster.winner ? (
               <span className="inline-flex items-center gap-1 rounded-md bg-[#ECFDF5] border border-[#A7F3D0] px-2 py-0.5 text-[11px] font-semibold text-[#047857] font-mono tabular-nums">
                 <CheckCircle2 className="w-3.5 h-3.5 text-[#059669]" strokeWidth={1.75} />
                 ETA ~{activeCluster.winner.etaMinutes}m
@@ -367,6 +377,16 @@ export const VoiceTab: React.FC<VoiceTabProps> = ({
                         0:06
                       </span>
                     </div>
+                  )}
+
+                  {!isFarmer && (
+                    <VoiceReplyPlayer
+                      message={msg.body}
+                      isPlaying={playingId === msg.id}
+                      onToggle={() => togglePlayback(msg.id, msg.body)}
+                      variant="incoming"
+                      compact
+                    />
                   )}
 
                   <p className="mt-1 text-[12px] leading-relaxed text-[#1F2937]">{msg.body}</p>

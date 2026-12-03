@@ -2,13 +2,27 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   acresToTonnes,
+  applyAgentDispatchOverrides,
+  buildRelocatedEntities,
   CLUSTER_THRESHOLD_TONNES,
+  computeHotspotProximity,
   evaluateLogistics,
   haversineKm,
+  offsetLatLng,
+  orderPolygonPoints,
   parseRomanOrUrduFallback,
+  shouldRelocateForPin,
+  verifyAndSettleCluster,
 } from './logisticsEngine';
-import { SEED_BUYERS, SEED_FARMS, SEED_OPERATORS } from './seedData';
-import type { FarmRequest } from './types';
+import {
+  INITIAL_MESSAGES,
+  SEED_BUYERS,
+  SEED_FARMS,
+  SEED_HOTSPOTS,
+  SEED_OPERATORS,
+  VILLAGE_PINS,
+} from './seedData';
+import type { FarmRequest, SystemState } from './types';
 
 test('seeded farms sum to 13 acres and 20.8 tonnes below 25t threshold', () => {
   const { result } = evaluateLogistics(SEED_FARMS, SEED_OPERATORS, SEED_BUYERS);
@@ -111,11 +125,6 @@ test('offline fallback parser extracts village, acres, and days', () => {
   assert.equal(parsed.daysToSowing, 3);
 });
 
-import {
-  buildRelocatedEntities,
-  offsetLatLng,
-  shouldRelocateForPin,
-} from './logisticsEngine';
 
 test('offsetLatLng places coordinates at exact geodesic distance across Pakistan latitudes', () => {
   const multan = { lat: 30.1575, lng: 71.5249 };
@@ -186,11 +195,6 @@ test('buildRelocatedEntities relocates 3 farms, 1 baler, and 1 buyer within 3-6 
   assert.ok(result.winner.totalDistKm < 15, `Expected local haul <15km, got ${result.winner.totalDistKm}`);
 });
 
-import {
-  applyAgentDispatchOverrides,
-  computeHotspotProximity,
-} from './logisticsEngine';
-import { SEED_HOTSPOTS } from './seedData';
 
 test('computeHotspotProximity sorts fire hotspots nearest-first and applyAgentDispatchOverrides guards against BUY-3', () => {
   const proximities = computeHotspotProximity(31.8005, 74.2580, SEED_HOTSPOTS);
@@ -254,7 +258,6 @@ test('computeHotspotProximity sorts fire hotspots nearest-first and applyAgentDi
   assert.ok(Boolean(econStep?.timestamp));
 });
 
-import { orderPolygonPoints } from './logisticsEngine';
 
 test('orderPolygonPoints sorts clustered coordinates clockwise around centroid without crossing', () => {
   const unsorted = [
@@ -270,4 +273,79 @@ test('orderPolygonPoints sorts clustered coordinates clockwise around centroid w
     ['SW', 'SE', 'NE', 'NW']
   );
 });
+
+test('verifyAndSettleCluster computes weighbridge receipt, Easypaisa/JazzCash payout, buyer invoice, and farmer rebate only after dispatch', () => {
+  const pendingEval = evaluateLogistics(SEED_FARMS, SEED_OPERATORS, SEED_BUYERS);
+  const queuedState: SystemState = {
+    farms: pendingEval.updatedFarms,
+    operators: SEED_OPERATORS,
+    buyers: SEED_BUYERS,
+    hotspots: SEED_HOTSPOTS,
+    villagePins: VILLAGE_PINS,
+    activePin: VILLAGE_PINS[0],
+    isRelocatedZone: false,
+    activeCluster: pendingEval.result,
+    messages: INITIAL_MESSAGES,
+    lastParserMode: 'initial',
+    lastUpdatedAt: new Date().toISOString(),
+  };
+
+  // Must remain unverified when < 25t
+  const ignored = verifyAndSettleCluster(queuedState, { captureMethod: 'simulated_capture' });
+  assert.equal(ignored.activeCluster.verification ?? null, null);
+
+  const fourthFarm: FarmRequest = {
+    id: 'F-104',
+    farmerName: 'Muhammad Bilal',
+    village: 'Muridke East',
+    lat: 31.8005,
+    lng: 74.2580,
+    acres: 4,
+    tonnes: acresToTonnes(4),
+    daysToSowing: 2,
+    status: 'waiting',
+    createdAt: '09:15 AM',
+  };
+  const unlockedEval = evaluateLogistics(
+    [...SEED_FARMS, fourthFarm],
+    SEED_OPERATORS,
+    SEED_BUYERS,
+    fourthFarm,
+    'gemini-hybrid'
+  );
+  const unlockedState: SystemState = {
+    ...queuedState,
+    farms: unlockedEval.updatedFarms,
+    activeCluster: unlockedEval.result,
+    lastParserMode: 'gemini-hybrid',
+  };
+
+  const settled = verifyAndSettleCluster(unlockedState, {
+    captureMethod: 'simulated_capture',
+    now: new Date('2026-12-03T10:30:00Z'),
+  });
+
+  const receipt = settled.activeCluster.verification;
+  assert.ok(receipt);
+  assert.equal(receipt.status, 'verified_settled');
+  assert.equal(receipt.verifiedWeightTonnes, 27.2);
+  assert.equal(receipt.verifiedAcres, 17);
+  assert.equal(
+    receipt.operatorPayoutPkr,
+    unlockedEval.result.winner!.balingCostPkr + unlockedEval.result.winner!.transportCostPkr
+  );
+  assert.equal(receipt.payoutChannel, 'Easypaisa / JazzCash Business');
+  assert.equal(receipt.buyerInvoicePkr, unlockedEval.result.winner!.revenuePkr);
+  assert.equal(receipt.buyerCoalSavingsPct, 44);
+  assert.equal(receipt.farmerClearingFeePkr, 0);
+  assert.equal(receipt.farmerRebatePerAcrePkr, 1500);
+  assert.equal(receipt.farmerRebateTotalPkr, 17 * 1500);
+  assert.equal(receipt.burningFineAvoidedTotalPkr, 17 * 15000);
+
+  const traceStep5 = settled.activeCluster.agentTrace.find((s) => s.id === 'trace-verify');
+  assert.ok(traceStep5);
+  assert.equal(traceStep5.modelBadge, 'field-verify');
+  assert.equal(traceStep5.summary.includes('Micro-Payouts Settled'), true);
+});
+
 

@@ -113,6 +113,33 @@ export interface AgentTraceStep {
   timestamp?: string;
 }
 
+export interface FieldVerificationReceipt {
+  status: 'verified_settled';
+  captureMethod: 'photo_upload' | 'simulated_capture';
+  verifiedAt: string;
+  gateInTimestamp: string;
+  gpsStamp: string;
+  photoFileName?: string;
+  photoPreviewUrl?: string;
+  verifiedWeightTonnes: number;
+  verifiedAcres: number;
+  operatorName: string;
+  operatorPayoutPkr: number;
+  balingCostPkr: number;
+  transportCostPkr: number;
+  payoutChannel: string;
+  buyerName: string;
+  buyerGateLabel: string;
+  buyerInvoicePkr: number;
+  buyerCoalSavingsPct: number;
+  farmerClearingFeePkr: number;
+  farmerRebatePerAcrePkr: number;
+  farmerRebateTotalPkr: number;
+  burningFineAvoidedPerAcrePkr: number;
+  burningFineAvoidedTotalPkr: number;
+  weighbridgeTicketId: string;
+}
+
 export interface ClusterResult {
   clusterId: string | null;
   unlocked: boolean;
@@ -134,6 +161,7 @@ export interface ClusterResult {
   tradeOffNote?: string;
   dispatchModelUsed?: string;
   hotspotProximitySummary?: string;
+  verification?: FieldVerificationReceipt | null;
 }
 
 export interface WhatsAppMessage {

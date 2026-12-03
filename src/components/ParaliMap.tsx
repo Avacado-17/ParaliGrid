@@ -232,33 +232,52 @@ export const ParaliMap: React.FC<ParaliMapProps> = ({
 
     const { farms, operators, buyers, hotspots, activeCluster, activePin, isRelocatedZone } = state;
     const clusteredFarms = farms.filter((f) => activeCluster.clusteredFarmIds.includes(f.id));
+    const isVerified = Boolean(activeCluster.verification);
 
     // 1. Subtle 8 km catchment zone circle
     if (activeCluster.centroid) {
       L.circle([activeCluster.centroid.lat, activeCluster.centroid.lng], {
         radius: activeCluster.radiusKm * 1000,
-        color: activeCluster.unlocked ? '#0F3D2E' : '#D97706',
-        weight: 1.25,
-        dashArray: '5 5',
-        fillColor: activeCluster.unlocked ? '#10B981' : '#D97706',
-        fillOpacity: activeCluster.unlocked ? 0.05 : 0.05,
+        color: isVerified ? '#064E3B' : activeCluster.unlocked ? '#0F3D2E' : '#D97706',
+        weight: isVerified ? 1.75 : 1.25,
+        dashArray: isVerified ? undefined : '5 5',
+        fillColor: isVerified ? '#059669' : activeCluster.unlocked ? '#10B981' : '#D97706',
+        fillOpacity: isVerified ? 0.08 : 0.05,
         interactive: false,
       }).addTo(group);
     }
 
-    // 1b. Clean cluster polygon: 2px emerald stroke, 12% fill opacity
+    // 1b. Clean cluster polygon: transitions to solid deeper emerald when Verified & Settled
     if (activeCluster.unlocked && clusteredFarms.length >= 3) {
       const ordered = orderPolygonPoints(clusteredFarms);
       L.polygon(
         ordered.map((f) => [f.lat, f.lng] as [number, number]),
         {
-          color: '#0F3D2E',
-          weight: 2,
-          fillColor: '#10B981',
-          fillOpacity: 0.12,
+          color: isVerified ? '#064E3B' : '#0F3D2E',
+          weight: isVerified ? 3 : 2,
+          fillColor: isVerified ? '#059669' : '#10B981',
+          fillOpacity: isVerified ? 0.36 : 0.12,
           interactive: false,
         }
       ).addTo(group);
+    }
+
+    // 1c. Verified Non-Burn Acreage badge over cluster centroid once settled
+    if (isVerified && activeCluster.centroid) {
+      const shieldCheckSvg = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>`;
+      L.marker([activeCluster.centroid.lat, activeCluster.centroid.lng], {
+        icon: L.divIcon({
+          className: 'parali-custom-marker',
+          html: `<div style="display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:9999px;background:#064E3B;border:2px solid #FFFFFF;color:#FFFFFF;font-family:'Plus Jakarta Sans',sans-serif;font-size:10.5px;font-weight:700;box-shadow:0 4px 12px rgba(6,78,59,0.38);white-space:nowrap;">
+            ${shieldCheckSvg}
+            <span>Verified Non-Burn Acreage · ${activeCluster.totalAcres} ac</span>
+          </div>`,
+          iconSize: [204, 26],
+          iconAnchor: [102, 50],
+        }),
+        zIndexOffset: 950,
+        interactive: false,
+      }).addTo(group);
     }
 
     // 2. Smooth dashed route polyline: Operator -> Cluster Center -> Selected Buyer + km tooltips
@@ -271,7 +290,7 @@ export const ParaliMap: React.FC<ParaliMapProps> = ({
         radius: 5,
         color: '#FFFFFF',
         weight: 2,
-        fillColor: '#0F3D2E',
+        fillColor: isVerified ? '#064E3B' : '#0F3D2E',
         fillOpacity: 1,
       })
         .bindPopup(

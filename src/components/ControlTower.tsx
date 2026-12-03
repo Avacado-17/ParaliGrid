@@ -85,7 +85,9 @@ export const ControlTower: React.FC<ControlTowerProps> = ({
         : dispatch?.summary ||
           'Awaiting 25.0t minimum batch to dispatch baler & notify buyer.';
 
-    return [
+    const verify = byId.get('trace-verify');
+
+    const steps: TimelineStage[] = [
       {
         stepNumber: 1,
         title: 'Field Voice Intake',
@@ -143,6 +145,23 @@ export const ControlTower: React.FC<ControlTowerProps> = ({
         summary: dispatchSummary,
       },
     ];
+
+    if (activeCluster.verification || verify) {
+      steps.push({
+        stepNumber: 5,
+        title: 'Weighbridge & Field Verified',
+        badge: verify?.modelBadge || 'field-verify',
+        badgeVariant: 'settlement',
+        status: 'completed',
+        timestamp: verify?.timestamp || activeCluster.verification?.verifiedAt,
+        durationLabel: verify?.durationMs ? `${verify.durationMs}ms` : 'settled',
+        summary:
+          verify?.summary ||
+          `Weighbridge & Field Verified -> Micro-Payouts Settled (${activeCluster.totalTonnes.toFixed(1)}t)`,
+      });
+    }
+
+    return steps;
   }, [activeCluster, state.farms.length]);
 
   const fuelSavingsPct = activeCluster.winner
@@ -167,10 +186,18 @@ export const ControlTower: React.FC<ControlTowerProps> = ({
           <p className="text-[11px] font-medium text-[#5C645E]">Dispatch Status</p>
           <p
             className={`mt-0.5 text-lg font-bold ${
-              activeCluster.unlocked ? 'text-[#059669]' : 'text-[#D97706]'
+              activeCluster.verification
+                ? 'text-[#064E3B]'
+                : activeCluster.unlocked
+                  ? 'text-[#059669]'
+                  : 'text-[#D97706]'
             }`}
           >
-            {activeCluster.unlocked ? 'Dispatched' : 'Queued'}
+            {activeCluster.verification
+              ? 'Verified & Settled'
+              : activeCluster.unlocked
+                ? 'Dispatched'
+                : 'Queued'}
           </p>
         </div>
 
