@@ -1,0 +1,233 @@
+import type {
+  Buyer,
+  FarmRequest,
+  FireHotspot,
+  Operator,
+  VillagePin,
+  WhatsAppMessage,
+} from './types';
+
+export const SEED_FARMS: FarmRequest[] = [
+  {
+    id: 'F-101',
+    farmerName: 'Chaudhry Aslam',
+    village: 'Muridke East',
+    lat: 31.8020,
+    lng: 74.2610,
+    acres: 5,
+    tonnes: 8.0,
+    daysToSowing: 3,
+    status: 'waiting',
+    createdAt: '08:15 AM',
+  },
+  {
+    id: 'F-102',
+    farmerName: 'Tariq Mehmood',
+    village: 'Kala Shah Kaku Rd',
+    lat: 31.7650,
+    lng: 74.2680,
+    acres: 4,
+    tonnes: 6.4,
+    daysToSowing: 4,
+    status: 'waiting',
+    createdAt: '08:40 AM',
+  },
+  {
+    id: 'F-103',
+    farmerName: 'Haji Boota',
+    village: 'Narang Link',
+    lat: 31.7890,
+    lng: 74.2390,
+    acres: 4,
+    tonnes: 6.4,
+    daysToSowing: 2,
+    status: 'waiting',
+    createdAt: '09:05 AM',
+  },
+];
+
+export const SEED_OPERATORS: Operator[] = [
+  {
+    id: 'OP-1',
+    name: 'Malik Agro Balers',
+    lat: 31.7950,
+    lng: 74.2750,
+    equipment: 'Square Baler + 30t Flatbed',
+    ratePerTonnePkr: 2200,
+    driverName: 'Ustad Malik Akram',
+    phone: '+92 300 4128901',
+  },
+  {
+    id: 'OP-2',
+    name: 'Ravi Haulier Co',
+    lat: 31.7100,
+    lng: 74.2100,
+    equipment: 'Shredder + Trolley Fleet',
+    ratePerTonnePkr: 2400,
+    driverName: 'Rana Tariq Haulier',
+    phone: '+92 321 4982104',
+  },
+];
+
+export const SEED_BUYERS: Buyer[] = [
+  {
+    id: 'BUY-1',
+    name: 'KSK Bio-Coal Pellet Hub',
+    lat: 31.7250,
+    lng: 74.2720,
+    acceptsRawRiceStraw: true,
+    pricePerTonnePkr: 7500,
+    coalSavingsPct: 44,
+    gateLabel: 'Gate 2, G.T. Road Kala Shah Kaku',
+    specNote: 'Accepts raw baled paddy straw (moisture <= 18%)',
+  },
+  {
+    id: 'BUY-2',
+    name: 'Ravi Packaging & Paper Mill',
+    lat: 31.6900,
+    lng: 74.2900,
+    acceptsRawRiceStraw: true,
+    pricePerTonnePkr: 6800,
+    coalSavingsPct: 38,
+    gateLabel: 'Mill Yard B, Shahdara Link',
+    specNote: 'Accepts raw straw pulp feedstock',
+  },
+  {
+    id: 'BUY-3',
+    name: 'Sheikhupura Zig-Zag Kiln #19',
+    lat: 31.7131,
+    lng: 73.9783,
+    acceptsRawRiceStraw: false,
+    pricePerTonnePkr: 8200,
+    coalSavingsPct: 48,
+    gateLabel: 'Jandiala Rd Kiln Belt',
+    specNote: 'Cannot burn raw high-silica rice straw directly without pelletizing',
+  },
+];
+
+export const SEED_HOTSPOTS: FireHotspot[] = [
+  {
+    id: 'HS-1',
+    label: 'Kamoke Rice Belt North',
+    lat: 31.9765,
+    lng: 74.2210,
+    severity: 'high',
+    frpMw: 48.2,
+    detectedAgo: '18m ago',
+  },
+  {
+    id: 'HS-2',
+    label: 'Narang Mandi West',
+    lat: 31.9080,
+    lng: 74.4510,
+    severity: 'high',
+    frpMw: 41.7,
+    detectedAgo: '32m ago',
+  },
+  {
+    id: 'HS-3',
+    label: 'Eminabad Thermal Cluster',
+    lat: 32.0420,
+    lng: 74.2610,
+    severity: 'critical',
+    frpMw: 63.5,
+    detectedAgo: '9m ago',
+  },
+  {
+    id: 'HS-4',
+    label: 'Farooqabad Bypass',
+    lat: 31.7390,
+    lng: 73.8250,
+    severity: 'medium',
+    frpMw: 26.4,
+    detectedAgo: '44m ago',
+  },
+  {
+    id: 'HS-5',
+    label: 'Kala Khatai Link',
+    lat: 31.8340,
+    lng: 74.3390,
+    severity: 'high',
+    frpMw: 39.1,
+    detectedAgo: '25m ago',
+  },
+  {
+    id: 'HS-6',
+    label: 'Ferozewala Canal Bank',
+    lat: 31.7120,
+    lng: 74.1290,
+    severity: 'medium',
+    frpMw: 29.8,
+    detectedAgo: '51m ago',
+  },
+];
+
+export const VILLAGE_PINS: VillagePin[] = [
+  {
+    id: 'PIN-MURIDKE',
+    label: 'Muridke Chowk (G.T. Rd)',
+    sublabel: '31.8005 N, 74.2580 E',
+    lat: 31.8005,
+    lng: 74.2580,
+  },
+  {
+    id: 'PIN-KSK',
+    label: 'Kala Shah Kaku (KSK)',
+    sublabel: '31.7560 N, 74.2650 E',
+    lat: 31.7560,
+    lng: 74.2650,
+  },
+  {
+    id: 'PIN-NARANG',
+    label: 'Narang Link Rd',
+    sublabel: '31.7920 N, 74.2420 E',
+    lat: 31.7920,
+    lng: 74.2420,
+  },
+  {
+    id: 'PIN-FEROZEWALA',
+    label: 'Ferozewala Stop',
+    sublabel: '31.7410 N, 74.2310 E',
+    lat: 31.7410,
+    lng: 74.2310,
+  },
+  {
+    id: 'PIN-SHEIKHUPURA',
+    label: 'Sheikhupura East',
+    sublabel: '31.7205 N, 74.0350 E',
+    lat: 31.7205,
+    lng: 74.0350,
+  },
+];
+
+export const INITIAL_MESSAGES: WhatsAppMessage[] = [
+  {
+    id: 'MSG-1',
+    sender: 'system',
+    title: 'ParaliGrid Punjab Queue',
+    body: 'Muridke-KSK zone mein 3 kissan (13 acres · 20.8t) intezar mein hain. 25.0t mukammal honay par muft baler gaari rawana hogi.',
+    timestamp: '09:05 AM',
+    meta: '4.2t mazeed darkaar hai',
+  },
+];
+
+export const PRESET_REQUESTS = {
+  muridke4: {
+    farmerName: 'Muhammad Bilal',
+    village: 'Muridke East',
+    lat: 31.8005,
+    lng: 74.2580,
+    acres: 4,
+    daysToSowing: 2,
+    transcript: 'Assalam-o-Alaikum, Muridke mein 4 acre parali hai, 2 din mein gandum ki bijai karni hai.',
+  },
+  ksk5: {
+    farmerName: 'Rana Shaukat',
+    village: 'Kala Shah Kaku (KSK)',
+    lat: 31.7560,
+    lng: 74.2650,
+    acres: 5,
+    daysToSowing: 3,
+    transcript: 'KSK road par 5 acre dhaan ki parali uthwani hai, 3 din baad bijai hai.',
+  },
+} as const;
