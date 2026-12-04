@@ -1,8 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   CheckCheck,
-  CheckCircle2,
-  Clock,
   Loader2,
   LocateFixed,
   MapPin,
@@ -74,10 +72,6 @@ export const VoiceTab: React.FC<VoiceTabProps> = ({
   const { playingId, togglePlayback } = useVoicePlayback();
 
   const { activeCluster, messages, villagePins } = state;
-  const progressPct = Math.min(
-    100,
-    Math.round((activeCluster.totalTonnes / activeCluster.thresholdTonnes) * 100)
-  );
 
   useEffect(() => {
     return () => {
@@ -188,59 +182,6 @@ export const VoiceTab: React.FC<VoiceTabProps> = ({
 
   return (
     <div className="flex flex-col gap-3 px-3.5 pt-3 pb-3.5 bg-transparent min-h-full">
-      {/* Cluster accumulation progress */}
-      <section
-        aria-label="Cluster Queue Status"
-        className="rounded-xl border border-[#C5D3CA] bg-white p-3 shadow-sm"
-      >
-        <div className="flex items-center justify-between gap-2">
-          <div>
-            <p className="text-[11px] font-medium text-[#5C645E]">
-              {activeCluster.verification
-                ? '25t Verified & Settled'
-                : activeCluster.unlocked
-                  ? '25t Pickup Unlocked'
-                  : state.isRelocatedZone
-                    ? `${selectedPin.label.split('(')[0].trim()} Cluster Queue`
-                    : 'Muridke–KSK Cluster Queue'}
-            </p>
-            <p className="mt-0.5 text-base font-bold text-[#111827] font-mono tabular-nums">
-              {activeCluster.totalTonnes.toFixed(1)}t{' '}
-              <span className="text-[11px] font-normal text-[#5C645E]">
-                / {activeCluster.thresholdTonnes.toFixed(0)}t · {activeCluster.totalAcres} ac
-              </span>
-            </p>
-          </div>
-          <div className="text-right">
-            {activeCluster.verification ? (
-              <span className="inline-flex items-center gap-1 rounded-md bg-[#064E3B] px-2 py-0.5 text-[11px] font-semibold text-white font-mono tabular-nums">
-                <CheckCircle2 className="w-3.5 h-3.5 text-[#34D399]" strokeWidth={1.75} />
-                Settled
-              </span>
-            ) : activeCluster.unlocked && activeCluster.winner ? (
-              <span className="inline-flex items-center gap-1 rounded-md bg-[#ECFDF5] border border-[#A7F3D0] px-2 py-0.5 text-[11px] font-semibold text-[#047857] font-mono tabular-nums">
-                <CheckCircle2 className="w-3.5 h-3.5 text-[#059669]" strokeWidth={1.75} />
-                ETA ~{activeCluster.winner.etaMinutes}m
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1 rounded-md bg-[#FFFBEB] border border-[#FDE68A] px-2 py-0.5 text-[11px] font-semibold text-[#B45309] font-mono tabular-nums">
-                <Clock className="w-3.5 h-3.5 text-[#D97706]" strokeWidth={1.75} />
-                {activeCluster.tonnesNeeded.toFixed(1)}t needed
-              </span>
-            )}
-          </div>
-        </div>
-
-        <div className="mt-2 h-1.5 w-full rounded-full bg-[#EAEFEA] overflow-hidden">
-          <div
-            className={`h-full rounded-full transition-all duration-300 ${
-              activeCluster.unlocked ? 'bg-[#059669]' : 'bg-[#D97706]'
-            }`}
-            style={{ width: `${progressPct}%` }}
-          />
-        </div>
-      </section>
-
       {/* GPS Village Pin selector + Live GPS + Reset to Punjab Rice Belt */}
       <section className="rounded-xl border border-[#C5D3CA] bg-white p-3 shadow-sm">
         <div className="flex items-center justify-between gap-2 mb-1.5">
@@ -289,7 +230,7 @@ export const VoiceTab: React.FC<VoiceTabProps> = ({
         </div>
 
         <div className="mt-2 flex items-center justify-between gap-2">
-          <p className="text-[10px] font-mono tabular-nums text-[#5C645E] truncate">
+          <p className="text-[10px] tabular-nums text-[#5C645E] truncate">
             {gpsStatus || `Pin: ${selectedPin.sublabel}`}
           </p>
           <button
@@ -314,7 +255,7 @@ export const VoiceTab: React.FC<VoiceTabProps> = ({
         <div className="flex items-center justify-between px-0.5">
           <h3 className="text-xs font-semibold text-[#1F2937]">WhatsApp Clearing Feed</h3>
           {activeCluster.unlocked && activeCluster.winner && (
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#075E54] font-mono tabular-nums">
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#075E54] tabular-nums">
               <Truck className="w-3.5 h-3.5" strokeWidth={1.75} />
               ETA ~{activeCluster.winner.etaMinutes}m
             </span>
@@ -325,7 +266,7 @@ export const VoiceTab: React.FC<VoiceTabProps> = ({
           {messages.length === 0 ? (
             <div className="rounded-xl border border-dashed border-[#C7C2B8] bg-white/85 px-3 py-3 text-xs text-[#5C645E] text-center my-auto">
               Feed cleared — {state.farms.length} waiting farms (
-              <span className="font-mono tabular-nums">{activeCluster.totalTonnes.toFixed(1)}t</span>
+              <span className="tabular-nums">{activeCluster.totalTonnes.toFixed(1)}t</span>
               ) ready in queue. Tap a sample chip or record Urdu voice below.
             </div>
           ) : (
@@ -353,7 +294,7 @@ export const VoiceTab: React.FC<VoiceTabProps> = ({
                     >
                       {msg.title}
                     </span>
-                    <span className="font-mono tabular-nums text-[#6B7280]">{msg.timestamp}</span>
+                    <span className="tabular-nums text-[#6B7280]">{msg.timestamp}</span>
                   </div>
 
                   {isFarmer && (
@@ -373,7 +314,7 @@ export const VoiceTab: React.FC<VoiceTabProps> = ({
                           />
                         ))}
                       </div>
-                      <span className="font-mono tabular-nums text-[9px] text-[#075E54] font-semibold">
+                      <span className="tabular-nums text-[9px] text-[#075E54] font-semibold">
                         0:06
                       </span>
                     </div>
@@ -393,7 +334,7 @@ export const VoiceTab: React.FC<VoiceTabProps> = ({
 
                   <div className="mt-1 flex items-center justify-between gap-2">
                     {msg.meta ? (
-                      <p className="text-[10px] font-mono tabular-nums text-[#4B5563] truncate">
+                      <p className="text-[10px] tabular-nums text-[#4B5563] truncate">
                         {msg.meta}
                       </p>
                     ) : (
@@ -421,9 +362,6 @@ export const VoiceTab: React.FC<VoiceTabProps> = ({
       >
         <div className="flex items-center justify-between gap-2">
           <p className="text-[11px] font-semibold text-[#5C645E]">Quick Voice Samples</p>
-          <span className="text-[10px] text-[#5C645E]">
-            {safeOfflineFallback ? 'Offline Fallback' : 'Live Gemini Voice'}
-          </span>
         </div>
 
         {/* Subtle Secondary Pill Chips right above mic bar */}
@@ -435,7 +373,7 @@ export const VoiceTab: React.FC<VoiceTabProps> = ({
             className="min-h-[34px] flex-1 inline-flex items-center justify-between gap-1.5 rounded-full border border-[#D5DDD3] bg-[#F7FAF7] px-3 py-1 text-[11px] font-medium text-[#111827] hover:border-[#059669]/50 hover:bg-[#ECFDF5] active:scale-[0.99] transition-all cursor-pointer disabled:opacity-60 whitespace-nowrap"
           >
             <span className="truncate">Muridke 4 Acres - Urgent 2 Days</span>
-            <span className="font-mono tabular-nums text-[10px] font-semibold text-[#047857]">
+            <span className="tabular-nums text-[10px] font-semibold text-[#047857]">
               +6.4t
             </span>
           </button>
@@ -446,7 +384,7 @@ export const VoiceTab: React.FC<VoiceTabProps> = ({
             className="min-h-[34px] flex-1 inline-flex items-center justify-between gap-1.5 rounded-full border border-[#D5DDD3] bg-[#F7FAF7] px-3 py-1 text-[11px] font-medium text-[#111827] hover:border-[#059669]/50 hover:bg-[#ECFDF5] active:scale-[0.99] transition-all cursor-pointer disabled:opacity-60 whitespace-nowrap"
           >
             <span className="truncate">KSK 5 Acres - 3 Days</span>
-            <span className="font-mono tabular-nums text-[10px] font-semibold text-[#047857]">
+            <span className="tabular-nums text-[10px] font-semibold text-[#047857]">
               +8.0t
             </span>
           </button>
@@ -473,7 +411,7 @@ export const VoiceTab: React.FC<VoiceTabProps> = ({
             <>
               <Square className="w-4 h-4 fill-current shrink-0" strokeWidth={1.75} />
               <span>Recording Urdu Voice — Tap to Send</span>
-              <span className="ml-1 rounded bg-black/20 px-1.5 py-0.5 font-mono tabular-nums text-xs">
+              <span className="ml-1 rounded bg-black/20 px-1.5 py-0.5 tabular-nums text-xs">
                 {formatTimer(recordSeconds)}
               </span>
             </>

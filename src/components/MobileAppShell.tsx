@@ -74,10 +74,10 @@ export const MobileAppShell: React.FC<MobileAppShellProps> = ({
             className="w-6 h-6 rounded-md shrink-0 ring-1 ring-white/20"
             referrerPolicy="no-referrer"
           />
-          <span className="font-display text-sm font-bold tracking-tight text-white whitespace-nowrap truncate">
+          <span className="text-sm font-bold tracking-tight text-white whitespace-nowrap truncate">
             ParaliGrid
           </span>
-          <span className="hidden xs:inline-block text-[10px] font-mono text-emerald-100/85 truncate">
+          <span className="hidden xs:inline-block text-[10px] text-emerald-100/85 truncate">
             Kissan-to-Kiln
           </span>
         </div>

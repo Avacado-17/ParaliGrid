@@ -174,7 +174,7 @@ export const ControlTower: React.FC<ControlTowerProps> = ({
       <div className="grid grid-cols-4 gap-2.5 shrink-0">
         <div className="rounded-xl border border-[#C5D3CA] bg-white px-3.5 py-2.5 shadow-sm">
           <p className="text-[11px] font-medium text-[#5C645E]">Cluster Volume</p>
-          <p className="mt-0.5 text-lg font-bold text-[#111827] font-mono tabular-nums">
+          <p className="mt-0.5 text-lg font-bold text-[#111827] tabular-nums">
             {activeCluster.totalTonnes.toFixed(1)}t{' '}
             <span className="text-xs font-normal text-[#5C645E]">
               / {activeCluster.thresholdTonnes}t
@@ -203,7 +203,7 @@ export const ControlTower: React.FC<ControlTowerProps> = ({
 
         <div className="rounded-xl border border-[#C5D3CA] bg-white px-3.5 py-2.5 shadow-sm">
           <p className="text-[11px] font-medium text-[#5C645E]">Net Deal Surplus</p>
-          <p className="mt-0.5 text-lg font-bold text-[#111827] font-mono tabular-nums">
+          <p className="mt-0.5 text-lg font-bold text-[#111827] tabular-nums">
             {activeCluster.winner
               ? `PKR ${activeCluster.winner.netSurplusPkr.toLocaleString()}`
               : 'Standby'}
@@ -212,7 +212,7 @@ export const ControlTower: React.FC<ControlTowerProps> = ({
 
         <div className="rounded-xl border border-[#C5D3CA] bg-white px-3.5 py-2.5 shadow-sm">
           <p className="text-[11px] font-medium text-[#5C645E]">Fines &amp; CO2 Avoided</p>
-          <p className="mt-0.5 text-lg font-bold text-[#047857] font-mono tabular-nums">
+          <p className="mt-0.5 text-lg font-bold text-[#047857] tabular-nums">
             PKR {(activeCluster.burningFineAvoidedPkr / 1000).toFixed(0)}k ·{' '}
             {activeCluster.co2PreventedTonnes.toFixed(1)}t
           </p>
@@ -235,7 +235,7 @@ export const ControlTower: React.FC<ControlTowerProps> = ({
 
       {/* Bottom Panels Header / View Switcher */}
       <div className="flex items-center justify-between gap-2 shrink-0">
-        <h2 className="font-display text-sm font-bold text-[#111827]">
+        <h2 className="text-sm font-bold text-[#111827]">
           Agent Trace &amp; Deal Economics
         </h2>
         <div className="inline-flex items-center gap-1 rounded-lg border border-[#C5D3CA] bg-white p-0.5 shadow-xs">
@@ -291,7 +291,7 @@ export const ControlTower: React.FC<ControlTowerProps> = ({
                 <Cpu className="w-4 h-4 text-[#0B3B2C]" strokeWidth={1.75} />
                 <span>Autonomous Agent Trace</span>
               </span>
-              <span className="rounded-md border border-[#D5DDD3] bg-[#F7FAF7] px-2 py-0.5 text-[10px] font-mono text-[#5C645E]">
+              <span className="rounded-md border border-[#D5DDD3] bg-[#F7FAF7] px-2 py-0.5 text-[10px] text-[#5C645E]">
                 {state.lastParserMode}
               </span>
             </div>
@@ -321,7 +321,7 @@ export const ControlTower: React.FC<ControlTowerProps> = ({
                       )}
 
                       <div
-                        className={`relative z-10 mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-[11px] font-mono font-semibold tabular-nums ${
+                        className={`relative z-10 mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-[11px] font-semibold tabular-nums ${
                           isRunning
                             ? 'border-[#059669] bg-[#059669] text-white'
                             : step.badgeVariant === 'intake'
@@ -353,7 +353,7 @@ export const ControlTower: React.FC<ControlTowerProps> = ({
                               {step.title}
                             </p>
                             <span
-                              className={`rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-semibold leading-none whitespace-nowrap ${
+                              className={`rounded-md border px-1.5 py-0.5 text-[10px] font-semibold leading-none whitespace-nowrap ${
                                 step.badgeVariant === 'intake'
                                   ? 'border-[#BFDBFE] bg-[#EFF6FF] text-[#1D4ED8]'
                                   : step.badgeVariant === 'geo'
@@ -366,7 +366,7 @@ export const ControlTower: React.FC<ControlTowerProps> = ({
                           </div>
 
                           {(step.timestamp || step.durationLabel) && (
-                            <span className="text-[10px] font-mono text-[#6B7280] tabular-nums shrink-0">
+                            <span className="text-[10px] text-[#6B7280] tabular-nums shrink-0">
                               {step.timestamp ? `${step.timestamp}` : ''}
                               {step.timestamp && step.durationLabel ? ' · ' : ''}
                               {step.durationLabel || ''}
@@ -409,7 +409,7 @@ export const ControlTower: React.FC<ControlTowerProps> = ({
                 <Scale className="w-4 h-4 text-[#0B3B2C]" strokeWidth={1.75} />
                 <span>Deal Economics Ledger</span>
               </span>
-              <span className="text-[11px] font-mono text-[#5C645E] tabular-nums">
+              <span className="text-[11px] text-[#5C645E] tabular-nums">
                 {activeCluster.totalTonnes.toFixed(1)}t basis
               </span>
             </div>
@@ -418,19 +418,19 @@ export const ControlTower: React.FC<ControlTowerProps> = ({
             <div className="grid grid-cols-3 divide-x divide-white/15 bg-[#0B3B2C] text-white shrink-0">
               <div className="px-3.5 py-2.5">
                 <p className="text-[10px] font-medium text-emerald-200/85">Farmer Fee</p>
-                <p className="mt-0.5 text-sm font-bold text-[#34D399] font-mono tabular-nums">
+                <p className="mt-0.5 text-sm font-bold text-[#34D399] tabular-nums">
                   PKR {activeCluster.farmerCostPkr.toLocaleString()}
                 </p>
               </div>
               <div className="px-3.5 py-2.5">
                 <p className="text-[10px] font-medium text-emerald-200/85">Fine Avoided</p>
-                <p className="mt-0.5 text-sm font-bold text-[#FCD34D] font-mono tabular-nums">
+                <p className="mt-0.5 text-sm font-bold text-[#FCD34D] tabular-nums">
                   PKR {activeCluster.burningFineAvoidedPkr.toLocaleString()}
                 </p>
               </div>
               <div className="px-3.5 py-2.5">
                 <p className="text-[10px] font-medium text-emerald-200/85">Fuel Savings</p>
-                <p className="mt-0.5 text-sm font-bold text-white font-mono tabular-nums">
+                <p className="mt-0.5 text-sm font-bold text-white tabular-nums">
                   {fuelSavingsPct}%
                 </p>
               </div>
@@ -443,7 +443,7 @@ export const ControlTower: React.FC<ControlTowerProps> = ({
                 <div className="h-1.5 rounded-full bg-[#EAEFEA] overflow-hidden">
                   <div className="h-full w-full rounded-full bg-[#DC2626]" />
                 </div>
-                <span className="text-right font-mono font-semibold text-[#DC2626] tabular-nums whitespace-nowrap">
+                <span className="text-right font-semibold text-[#DC2626] tabular-nums whitespace-nowrap">
                   -PKR 15,000/ac
                 </span>
               </div>
@@ -452,7 +452,7 @@ export const ControlTower: React.FC<ControlTowerProps> = ({
                 <div className="h-1.5 rounded-full bg-[#EAEFEA] overflow-hidden">
                   <div className="h-full w-[31%] rounded-full bg-[#D97706]" />
                 </div>
-                <span className="text-right font-mono font-semibold text-[#D97706] tabular-nums whitespace-nowrap">
+                <span className="text-right font-semibold text-[#D97706] tabular-nums whitespace-nowrap">
                   -PKR 4,586/ac
                 </span>
               </div>
@@ -461,7 +461,7 @@ export const ControlTower: React.FC<ControlTowerProps> = ({
                 <div className="h-2 rounded-full border border-[#059669]/40 bg-[#ECFDF5] overflow-hidden flex items-center">
                   <div className="h-full w-2.5 rounded-full bg-[#059669] shrink-0" />
                 </div>
-                <span className="text-right font-mono font-semibold text-[#059669] tabular-nums whitespace-nowrap">
+                <span className="text-right font-semibold text-[#059669] tabular-nums whitespace-nowrap">
                   PKR 0 (+surplus)
                 </span>
               </div>
@@ -506,7 +506,7 @@ export const ControlTower: React.FC<ControlTowerProps> = ({
                               strokeWidth={1.75}
                             />
                           )}
-                          <span className="font-mono text-[10.5px]">
+                          <span className="text-[10.5px]">
                             {ev.operatorId} → {ev.buyerId}
                           </span>
                         </div>
@@ -514,19 +514,19 @@ export const ControlTower: React.FC<ControlTowerProps> = ({
                           {ev.eligible ? ev.buyerName : ev.rejectionReason}
                         </div>
                       </td>
-                      <td className="py-2 px-1.5 text-right font-mono tabular-nums whitespace-nowrap">
+                      <td className="py-2 px-1.5 text-right tabular-nums whitespace-nowrap">
                         {ev.totalDistKm.toFixed(1)}k
                       </td>
-                      <td className="py-2 px-1.5 text-right font-mono tabular-nums whitespace-nowrap">
+                      <td className="py-2 px-1.5 text-right tabular-nums whitespace-nowrap">
                         {(ev.revenuePkr / 1000).toFixed(0)}k
                       </td>
-                      <td className="py-2 px-1.5 text-right font-mono tabular-nums whitespace-nowrap">
+                      <td className="py-2 px-1.5 text-right tabular-nums whitespace-nowrap">
                         {(ev.balingCostPkr / 1000).toFixed(0)}k
                       </td>
-                      <td className="py-2 px-1.5 text-right font-mono tabular-nums whitespace-nowrap">
+                      <td className="py-2 px-1.5 text-right tabular-nums whitespace-nowrap">
                         {(ev.transportCostPkr / 1000).toFixed(1)}k
                       </td>
-                      <td className="py-2 pl-1.5 pr-4 text-right font-mono font-semibold tabular-nums whitespace-nowrap">
+                      <td className="py-2 pl-1.5 pr-4 text-right font-semibold tabular-nums whitespace-nowrap">
                         {ev.eligible ? (
                           <span className={ev.isWinner ? 'text-[#047857]' : 'text-[#111827]'}>
                             PKR {ev.netSurplusPkr.toLocaleString()}

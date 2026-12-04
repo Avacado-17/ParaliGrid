@@ -21,7 +21,7 @@ function makeFarmBadgeIcon(acres: number, clustered: boolean): L.DivIcon {
   if (clustered) {
     return L.divIcon({
       className: 'parali-custom-marker',
-      html: `<div style="display:flex;align-items:center;gap:3px;height:24px;padding:0 7px;border-radius:9999px;background:#FFFFFF;border:2px solid #0F3D2E;color:#0F3D2E;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;box-shadow:0 2px 6px rgba(15,61,46,0.18);white-space:nowrap;">
+      html: `<div style="display:flex;align-items:center;gap:3px;height:24px;padding:0 7px;border-radius:9999px;background:#FFFFFF;border:2px solid #0F3D2E;color:#0F3D2E;font-family:'Inter',system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;font-size:10px;font-weight:600;box-shadow:0 2px 6px rgba(15,61,46,0.18);white-space:nowrap;">
         <span style="width:6px;height:6px;border-radius:9999px;background:#10B981;display:inline-block;"></span>
         <span>${label}</span>
       </div>`,
@@ -33,7 +33,7 @@ function makeFarmBadgeIcon(acres: number, clustered: boolean): L.DivIcon {
 
   return L.divIcon({
     className: 'parali-custom-marker',
-    html: `<div style="display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:9999px;background:#D97706;border:2px solid #FFFFFF;color:#FFFFFF;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;box-shadow:0 2px 6px rgba(17,24,39,0.22);">
+    html: `<div style="display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:9999px;background:#D97706;border:2px solid #FFFFFF;color:#FFFFFF;font-family:'Inter',system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;font-size:10px;font-weight:600;box-shadow:0 2px 6px rgba(17,24,39,0.22);">
       ${label}
     </div>`,
     iconSize: [28, 28],
@@ -54,7 +54,7 @@ function makePillSvgBadge(
     className: 'parali-custom-marker',
     html: `<div style="display:inline-flex;align-items:center;justify-content:center;gap:4px;height:26px;padding:0 ${
       shortTag ? '7px' : '6px'
-    };border-radius:9999px;background:${bgColor};border:1.75px solid ${borderColor};color:${textColor};font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;box-shadow:0 2px 6px rgba(17,24,39,0.14);white-space:nowrap;">
+    };border-radius:9999px;background:${bgColor};border:1.75px solid ${borderColor};color:${textColor};font-family:'Inter',system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;font-size:10px;font-weight:600;box-shadow:0 2px 6px rgba(17,24,39,0.14);white-space:nowrap;">
       ${svgHtml}
       ${shortTag ? `<span>${shortTag}</span>` : ''}
     </div>`,
@@ -268,7 +268,7 @@ export const ParaliMap: React.FC<ParaliMapProps> = ({
       L.marker([activeCluster.centroid.lat, activeCluster.centroid.lng], {
         icon: L.divIcon({
           className: 'parali-custom-marker',
-          html: `<div style="display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:9999px;background:#064E3B;border:2px solid #FFFFFF;color:#FFFFFF;font-family:'Plus Jakarta Sans',sans-serif;font-size:10.5px;font-weight:700;box-shadow:0 4px 12px rgba(6,78,59,0.38);white-space:nowrap;">
+          html: `<div style="display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:9999px;background:#064E3B;border:2px solid #FFFFFF;color:#FFFFFF;font-family:'Inter',system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;font-size:10.5px;font-weight:700;box-shadow:0 4px 12px rgba(6,78,59,0.38);white-space:nowrap;">
             ${shieldCheckSvg}
             <span>Verified Non-Burn Acreage · ${activeCluster.totalAcres} ac</span>
           </div>`,
@@ -457,7 +457,7 @@ export const ParaliMap: React.FC<ParaliMapProps> = ({
         `<div style="font-size:12px;line-height:1.45">
           <strong style="color:#0F3D2E">Active Farmer Pin</strong><br/>
           ${activePin.label}<br/>
-          <span style="font-family:'JetBrains Mono',monospace;font-size:11px">${activePin.sublabel}</span><br/>
+          <span style="font-family:'Inter',system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;font-size:11px">${activePin.sublabel}</span><br/>
           <span style="color:#4B5563">${
             isRelocatedZone
               ? '3 waiting farms + 1 baler + 1 bio-coal buyer synced within 3–6 km'

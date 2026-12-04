@@ -1,26 +1,49 @@
 @import "tailwindcss";
 @import "leaflet/dist/leaflet.css";
 
+@theme {
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-display: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
 @layer base {
   :root {
-    --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    --font-display: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-mono: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+
+  html,
+  body,
+  h1,
+  h2,
+  h3,
+  h4,
+  p,
+  span,
+  a,
+  label,
+  button,
+  input,
+  select,
+  textarea,
+  table,
+  th,
+  td,
+  code,
+  pre,
+  .font-display,
+  .font-sans,
+  .font-mono {
+    font-family: var(--font-sans);
   }
 
   html,
   body {
-    font-family: var(--font-sans);
     background-color: #D4E0D8;
     color: #111827;
     overflow-x: hidden;
-  }
-
-  h1,
-  h2,
-  h3,
-  .font-display {
-    font-family: var(--font-display);
   }
 
   .font-mono,
@@ -86,7 +109,7 @@
   border: 1px solid #D1D5DB !important;
   border-radius: 6px !important;
   padding: 1px 5px !important;
-  font-family: var(--font-mono) !important;
+  font-family: var(--font-sans) !important;
   font-size: 9.5px !important;
   font-weight: 600 !important;
   font-variant-numeric: tabular-nums !important;

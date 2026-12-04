@@ -78,7 +78,7 @@ export const VoiceReplyPlayer: React.FC<VoiceReplyPlayerProps> = ({
         ))}
       </div>
 
-      <span className="inline-flex items-center gap-1 shrink-0 font-mono tabular-nums text-[10px] font-semibold text-[#075E54]">
+      <span className="inline-flex items-center gap-1 shrink-0 tabular-nums text-[10px] font-semibold text-[#075E54]">
         <Volume2 className={`w-3 h-3 ${isPlaying ? 'animate-pulse text-[#059669]' : ''}`} strokeWidth={1.75} />
         <span>{durationLabel}</span>
       </span>

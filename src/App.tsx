@@ -503,7 +503,7 @@ export default function App() {
             className="w-7 h-7 rounded-lg ring-1 ring-white/15"
             referrerPolicy="no-referrer"
           />
-          <span className="font-display text-lg font-bold tracking-tight text-white whitespace-nowrap">
+          <span className="text-lg font-bold tracking-tight text-white whitespace-nowrap">
             ParaliGrid
           </span>
           <span className="inline-flex items-center gap-2 text-xs text-emerald-100/90 whitespace-nowrap">

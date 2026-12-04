@@ -152,7 +152,7 @@ export const DealsTab: React.FC<DealsTabProps> = ({
             <h2 className="mt-0.5 text-sm font-bold text-[#111827] leading-snug">
               {activeCard.recipientLabel}
             </h2>
-            <p className="text-[11px] font-mono tabular-nums text-[#5C645E]">
+            <p className="text-[11px] tabular-nums text-[#5C645E]">
               {activeCard.phoneLabel}
             </p>
           </div>
@@ -190,14 +190,14 @@ export const DealsTab: React.FC<DealsTabProps> = ({
               />
             )}
             <p className={role === 'farmer' ? 'mt-1.5' : ''}>{activeCard.message}</p>
-            <div className="mt-1.5 flex items-center justify-end gap-1 text-[10px] font-mono tabular-nums text-[#075E54]">
+            <div className="mt-1.5 flex items-center justify-end gap-1 text-[10px] tabular-nums text-[#075E54]">
               <span>WhatsApp Dispatch</span>
               <CheckCheck className="w-3.5 h-3.5 text-[#075E54]" strokeWidth={1.75} />
             </div>
           </div>
         </div>
 
-        <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px] font-mono tabular-nums text-[#374151]">
+        <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px] tabular-nums text-[#374151]">
           {activeCard.highlights.map((item) => (
             <span
               key={item}
@@ -294,7 +294,7 @@ export const DealsTab: React.FC<DealsTabProps> = ({
 
           {verification && (
             <div className="mt-2.5 rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] p-2.5 text-[11px] text-[#064E3B]">
-              <div className="flex items-center justify-between gap-2 font-mono tabular-nums">
+              <div className="flex items-center justify-between gap-2 tabular-nums">
                 <span className="font-semibold inline-flex items-center gap-1">
                   <MapPin className="w-3.5 h-3.5 text-[#059669]" strokeWidth={1.75} />
                   {verification.gpsStamp}
@@ -361,7 +361,7 @@ export const DealsTab: React.FC<DealsTabProps> = ({
                 Digital Weighbridge &amp; Payout Ledger
               </h3>
             </div>
-            <span className="shrink-0 rounded-md bg-[#059669] px-2 py-0.5 font-mono text-[10px] font-semibold text-white">
+            <span className="shrink-0 rounded-md bg-[#059669] px-2 py-0.5 text-[10px] font-semibold text-white">
               Settled
             </span>
           </div>
@@ -374,15 +374,15 @@ export const DealsTab: React.FC<DealsTabProps> = ({
                   <Scale className="w-3.5 h-3.5 text-[#075E54]" strokeWidth={1.75} />
                   <span>Verified Weight</span>
                 </span>
-                <span className="font-mono text-sm font-bold text-[#064E3B] tabular-nums">
+                <span className="text-sm font-bold text-[#064E3B] tabular-nums">
                   {verification.verifiedWeightTonnes.toFixed(1)} tonnes
                 </span>
               </div>
-              <div className="mt-1.5 flex items-center justify-between gap-2 text-[10.5px] font-mono tabular-nums text-[#5C645E]">
+              <div className="mt-1.5 flex items-center justify-between gap-2 text-[10.5px] tabular-nums text-[#5C645E]">
                 <span>Gate-In: {verification.gateInTimestamp}</span>
                 <span>{verification.verifiedAcres} ac non-burn</span>
               </div>
-              <div className="mt-1 flex items-center justify-between gap-2 text-[10px] font-mono tabular-nums text-[#5C645E]">
+              <div className="mt-1 flex items-center justify-between gap-2 text-[10px] tabular-nums text-[#5C645E]">
                 <span>GPS: {verification.gpsStamp}</span>
                 <span className="font-semibold text-[#064E3B]">{verification.weighbridgeTicketId}</span>
               </div>
@@ -392,11 +392,11 @@ export const DealsTab: React.FC<DealsTabProps> = ({
             <div className="border-b border-dashed border-[#D5DDD3] pb-2.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-semibold text-[#111827]">Operator Payout</span>
-                <span className="font-mono font-bold text-[#047857] tabular-nums">
+                <span className="font-bold text-[#047857] tabular-nums">
                   PKR {verification.operatorPayoutPkr.toLocaleString()}
                 </span>
               </div>
-              <p className="mt-0.5 text-[11px] text-[#5C645E] font-mono tabular-nums">
+              <p className="mt-0.5 text-[11px] text-[#5C645E] tabular-nums">
                 Baling PKR {verification.balingCostPkr.toLocaleString()} + Haulage PKR{' '}
                 {verification.transportCostPkr.toLocaleString()}
               </p>
@@ -409,14 +409,14 @@ export const DealsTab: React.FC<DealsTabProps> = ({
             <div className="border-b border-dashed border-[#D5DDD3] pb-2.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-semibold text-[#111827]">Factory Buyer Invoice</span>
-                <span className="font-mono font-bold text-[#111827] tabular-nums">
+                <span className="font-bold text-[#111827] tabular-nums">
                   PKR {verification.buyerInvoicePkr.toLocaleString()}
                 </span>
               </div>
               <p className="mt-0.5 text-[11px] text-[#5C645E]">
                 {verification.buyerName} · {verification.buyerGateLabel}
               </p>
-              <p className="mt-0.5 text-[10.5px] font-mono tabular-nums text-[#047857]">
+              <p className="mt-0.5 text-[10.5px] tabular-nums text-[#047857]">
                 Gross fuel value at {verification.buyerCoalSavingsPct}% savings vs imported coal
               </p>
             </div>
@@ -426,7 +426,7 @@ export const DealsTab: React.FC<DealsTabProps> = ({
               <p className="text-[11px] font-bold text-[#064E3B]">Farmer Settlement</p>
               <div className="flex items-center justify-between gap-2 text-[11px]">
                 <span className="text-[#374151]">Clearing Fee</span>
-                <span className="font-mono font-semibold text-[#047857] tabular-nums">
+                <span className="font-semibold text-[#047857] tabular-nums">
                   PKR {verification.farmerClearingFeePkr.toLocaleString()}
                 </span>
               </div>
@@ -434,7 +434,7 @@ export const DealsTab: React.FC<DealsTabProps> = ({
                 <span className="text-[#374151]">
                   Quality Straw Rebate (PKR {verification.farmerRebatePerAcrePkr.toLocaleString()}/ac)
                 </span>
-                <span className="font-mono font-bold text-[#047857] tabular-nums">
+                <span className="font-bold text-[#047857] tabular-nums">
                   +PKR {verification.farmerRebateTotalPkr.toLocaleString()}
                 </span>
               </div>
@@ -442,7 +442,7 @@ export const DealsTab: React.FC<DealsTabProps> = ({
                 <span className="text-[#374151]">
                   Burning Fine Avoided (PKR {verification.burningFineAvoidedPerAcrePkr.toLocaleString()}/ac)
                 </span>
-                <span className="font-mono font-semibold text-[#064E3B] tabular-nums">
+                <span className="font-semibold text-[#064E3B] tabular-nums">
                   PKR {verification.burningFineAvoidedTotalPkr.toLocaleString()}
                 </span>
               </div>
@@ -467,7 +467,7 @@ export const DealsTab: React.FC<DealsTabProps> = ({
         <div className="grid grid-cols-2 gap-2.5">
           <div className="rounded-lg bg-[#ECFDF5] p-2.5 border border-[#059669]/35">
             <p className="text-[11px] font-medium text-[#047857]">Farmer Cost</p>
-            <p className="mt-0.5 text-base font-bold text-[#047857] font-mono tabular-nums">
+            <p className="mt-0.5 text-base font-bold text-[#047857] tabular-nums">
               PKR {activeCluster.farmerCostPkr.toLocaleString()}
             </p>
             <p className="text-[10px] text-[#059669]">100% buyer subsidized</p>
@@ -475,17 +475,17 @@ export const DealsTab: React.FC<DealsTabProps> = ({
 
           <div className="rounded-lg bg-[#F7FAF7] p-2.5 border border-[#D5DDD3]">
             <p className="text-[11px] font-medium text-[#5C645E]">Burning Fine Avoided</p>
-            <p className="mt-0.5 text-base font-bold text-[#D97706] font-mono tabular-nums">
+            <p className="mt-0.5 text-base font-bold text-[#D97706] tabular-nums">
               PKR 15,000/ac
             </p>
-            <p className="text-[10px] text-[#5C645E] font-mono tabular-nums">
+            <p className="text-[10px] text-[#5C645E] tabular-nums">
               PKR {activeCluster.burningFineAvoidedPkr.toLocaleString()} total
             </p>
           </div>
 
           <div className="rounded-lg bg-[#F7FAF7] p-2.5 border border-[#D5DDD3]">
             <p className="text-[11px] font-medium text-[#5C645E]">Buyer Coal Savings</p>
-            <p className="mt-0.5 text-base font-bold text-[#111827] font-mono tabular-nums">
+            <p className="mt-0.5 text-base font-bold text-[#111827] tabular-nums">
               {coalSavingsPct}%
             </p>
             <p className="text-[10px] text-[#5C645E]">vs imported steam coal</p>
@@ -493,10 +493,10 @@ export const DealsTab: React.FC<DealsTabProps> = ({
 
           <div className="rounded-lg bg-[#F7FAF7] p-2.5 border border-[#D5DDD3]">
             <p className="text-[11px] font-medium text-[#5C645E]">CO2 Prevented</p>
-            <p className="mt-0.5 text-base font-bold text-[#047857] font-mono tabular-nums">
+            <p className="mt-0.5 text-base font-bold text-[#047857] tabular-nums">
               {activeCluster.co2PreventedTonnes.toFixed(1)}t
             </p>
-            <p className="text-[10px] text-[#5C645E] font-mono tabular-nums">
+            <p className="text-[10px] text-[#5C645E] tabular-nums">
               from {activeCluster.totalTonnes.toFixed(1)}t straw
             </p>
           </div>
@@ -509,7 +509,7 @@ export const DealsTab: React.FC<DealsTabProps> = ({
         >
           <div className="flex items-center justify-between gap-2 mb-2.5">
             <h4 className="text-xs font-semibold text-[#111827]">Farmer Cost Before vs After</h4>
-            <span className="text-[11px] font-mono font-semibold text-[#047857] tabular-nums">
+            <span className="text-[11px] font-semibold text-[#047857] tabular-nums">
               {activeCluster.winner
                 ? `+PKR ${activeCluster.winner.netSurplusPkr.toLocaleString()} net`
                 : 'Zero-outlay model'}
@@ -520,7 +520,7 @@ export const DealsTab: React.FC<DealsTabProps> = ({
             <div>
               <div className="flex items-center justify-between gap-2 mb-1">
                 <span className="text-[#374151] font-medium">Burning Risk</span>
-                <span className="font-mono font-semibold text-[#DC2626] tabular-nums">
+                <span className="font-semibold text-[#DC2626] tabular-nums">
                   -PKR 15,000/acre fine
                 </span>
               </div>
@@ -532,7 +532,7 @@ export const DealsTab: React.FC<DealsTabProps> = ({
             <div>
               <div className="flex items-center justify-between gap-2 mb-1">
                 <span className="text-[#374151] font-medium">Manual Removal</span>
-                <span className="font-mono font-semibold text-[#D97706] tabular-nums">
+                <span className="font-semibold text-[#D97706] tabular-nums">
                   -PKR 4,586/acre
                 </span>
               </div>
@@ -544,13 +544,13 @@ export const DealsTab: React.FC<DealsTabProps> = ({
             <div>
               <div className="flex items-center justify-between gap-2 mb-1">
                 <span className="text-[#047857] font-semibold">ParaliGrid Dispatch</span>
-                <span className="font-mono font-semibold text-[#047857] tabular-nums">
+                <span className="font-semibold text-[#047857] tabular-nums">
                   PKR 0 cost
                 </span>
               </div>
               <div className="h-5 w-full rounded-md border border-[#059669]/35 bg-[#ECFDF5] overflow-hidden flex items-center">
                 <div className="h-full w-1.5 bg-[#059669] shrink-0" />
-                <span className="pl-2 text-[10px] font-mono font-medium text-[#047857] leading-none truncate tabular-nums">
+                <span className="pl-2 text-[10px] font-medium text-[#047857] leading-none truncate tabular-nums">
                   {activeCluster.winner
                     ? `PKR 0 cost · +PKR ${activeCluster.winner.netSurplusPkr.toLocaleString()} bio-coal surplus`
                     : 'PKR 0 cost · +net bio-coal feedstock surplus'}
